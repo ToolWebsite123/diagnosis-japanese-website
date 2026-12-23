@@ -98,14 +98,33 @@ function shareBlock(text,url){
  <a class="btn sub" target="_blank" rel="noopener" href="https://social-plugins.line.me/lineit/share?url=${encodeURIComponent(url)}&text=${encodeURIComponent(text)}">LINEでシェア</a>
  </div>`}
 window.copyText=function(s){navigator.clipboard&&navigator.clipboard.writeText(s).then(()=>toast('コピーしました')).catch(()=>toast('コピーできませんでした'))};
+
+function charSVG(kind,label){
+ const faces={
+  type:'<circle cx="50" cy="42" r="26" fill="#FFE3F3"/><circle cx="41" cy="40" r="3.5" fill="#2A1745"/><circle cx="59" cy="40" r="3.5" fill="#2A1745"/><path d="M42 52 Q50 59 58 52" stroke="#2A1745" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M24 40 Q28 12 50 12 Q72 12 76 40 Q64 26 50 27 Q36 26 24 40" fill="#4E2A64"/><path d="M30 92 Q50 68 70 92 L70 100 L30 100 Z" fill="#fff" opacity=".85"/>',
+  waru:'<circle cx="50" cy="44" r="26" fill="#FFE8D6"/><path d="M34 36 L45 41 M66 36 L55 41" stroke="#2A1745" stroke-width="3.5" stroke-linecap="round"/><circle cx="41" cy="45" r="3.5" fill="#2A1745"/><circle cx="59" cy="45" r="3.5" fill="#2A1745"/><path d="M42 58 Q50 53 58 58" stroke="#2A1745" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M26 34 L38 16 L46 30 M74 34 L62 16 L54 30" fill="#B03A7A"/><path d="M30 94 Q50 70 70 94 L70 100 L30 100 Z" fill="#fff" opacity=".85"/>',
+  yoji:'<rect x="22" y="18" width="56" height="64" rx="8" fill="#FFF7E6"/><text x="50" y="52" font-size="30" font-weight="900" text-anchor="middle" fill="#4E2A64">心</text><text x="50" y="74" font-size="12" text-anchor="middle" fill="#7A46A1">よじ</text><circle cx="78" cy="24" r="9" fill="#E879C6"/>',
+  aisho:'<path d="M38 78 C14 58 22 30 38 34 C46 36 50 44 50 50 C50 44 54 36 62 34 C78 30 86 58 62 78 L50 88 Z" fill="#fff" opacity=".92"/><circle cx="41" cy="52" r="3" fill="#B03A7A"/><circle cx="59" cy="52" r="3" fill="#B03A7A"/><path d="M44 62 Q50 67 56 62" stroke="#B03A7A" stroke-width="3" fill="none" stroke-linecap="round"/>'};
+ return `<svg width="92" height="92" viewBox="0 0 100 100" role="img" aria-label="${label}">${faces[kind]||faces.type}</svg>`;
+}
 function home(){
- app.innerHTML=`<section class="hero"><h1>無料性格タイプ診断</h1>
- <p>登録不要・約2分。16タイプ診断、愛のある悪口診断、四字熟語診断で、自分の新しい一面を見つけよう。回答はブラウザ内だけで処理されます。</p></section>
+ app.innerHTML=`<section class="hero"><span class="badge">無料・登録不要・約2分</span><h1>無料性格タイプ診断</h1>
+ <p>16タイプ診断、愛のある悪口診断、四字熟語診断で、自分の新しい一面を見つけよう。回答はブラウザ内だけで処理されます。</p>
+ <div class="hero-art">
+  <figure>${charSVG('type','16タイプ診断のキャラクター')}<figcaption>16タイプ診断</figcaption></figure>
+  <figure>${charSVG('waru','悪口診断のキャラクター')}<figcaption>悪口診断</figcaption></figure>
+  <figure>${charSVG('yoji','四字熟語診断のイラスト')}<figcaption>四字熟語診断</figcaption></figure>
+ </div></section>
+ <div class="steps">
+  <div class="step"><div class="num">1</div><b>質問に答える</b><p>直感でタップするだけ。戻るボタンで直せます。</p></div>
+  <div class="step"><div class="num">2</div><b>結果カードを見る</b><p>軸グラフと「近いもう一つのタイプ」付き。</p></div>
+  <div class="step"><div class="num">3</div><b>友達と比べる</b><p>リンクを送って相性チェック、カード画像も保存できます。</p></div>
+ </div>
  <div class="cards">
-  <div class="card"><h2>16タイプ性格診断</h2><p>20問・約2分。ENFP・INFJなど16タイプから、軸グラフと「近いもう一つのタイプ」付きで結果を表示します。</p><a class="btn" href="#/type-test">診断をはじめる</a></div>
-  <div class="card"><h2>悪口診断</h2><p>12問・約1分。愛のある毒舌で、あなたの「ちょっと面倒な一面」と、その裏返しの強みを言い当てます。</p><a class="btn" href="#/waruguchi">診断をはじめる</a></div>
-  <div class="card"><h2>四字熟語診断</h2><p>12問・約2分。あなたを表す四字熟語を、読みと意味つきでお届けします。</p><a class="btn" href="#/yoji">診断をはじめる</a></div>
-  <div class="card"><h2>タイプ相性チェック</h2><p>自分と相手のタイプを選ぶだけ。相性のポイントと、うまくいくコツを表示します。</p><a class="btn" href="#/aisho">相性を見る</a></div>
+  <div class="card"><div class="art art-type">${charSVG('type','16タイプ診断')}</div><h2>16タイプ性格診断</h2><p>20問・約2分。ENFP・INFJなど16タイプから、軸グラフと「近いもう一つのタイプ」付きで結果を表示します。</p><a class="btn" href="#/type-test">診断をはじめる</a></div>
+  <div class="card"><div class="art art-waru">${charSVG('waru','悪口診断')}</div><h2>悪口診断</h2><p>12問・約1分。愛のある毒舌で、あなたの「ちょっと面倒な一面」と、その裏返しの強みを言い当てます。</p><a class="btn" href="#/waruguchi">診断をはじめる</a></div>
+  <div class="card"><div class="art art-yoji">${charSVG('yoji','四字熟語診断')}</div><h2>四字熟語診断</h2><p>12問・約2分。16の四字熟語から、あなたを表す言葉を読みと意味つきでお届けします。</p><a class="btn" href="#/yoji">診断をはじめる</a></div>
+  <div class="card"><div class="art art-aisho">${charSVG('aisho','相性チェック')}</div><h2>タイプ相性チェック</h2><p>自分と相手のタイプを選ぶだけ。相性のポイントと、うまくいくコツを表示します。</p><a class="btn" href="#/aisho">相性を見る</a></div>
  </div>
  <h2 style="margin-top:36px">16タイプ一覧</h2>
  <div class="grid16">${Object.keys(TYPES).map(c=>`<a href="#/type/${c}"><b>${c}</b>${TYPES[c].name}</a>`).join('')}</div>`;
