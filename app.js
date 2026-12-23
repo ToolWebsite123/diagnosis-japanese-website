@@ -1,4 +1,6 @@
 const app=document.getElementById('app');
+window.toggleTheme=function(){const l=document.body.classList.toggle('light');try{localStorage.setItem('diag-theme',l?'light':'dark')}catch(e){}const b=document.getElementById('theme-btn');if(b)b.textContent=l?'暗くする':'明るくする'};
+try{if(localStorage.getItem('diag-theme')==='light'){document.body.classList.add('light');const b=document.getElementById('theme-btn');if(b)b.textContent='暗くする'}}catch(e){}
 const TYPES={
 ENFP:{name:'好奇心の探検家',catch:'新しい可能性に目が輝く、場を明るくする人',strong:'発想力と人を巻き込む力。面白いと思ったらまず動ける。',weak:'飽きっぽさと締切直前の慌ただしさに注意。',work:'企画・広報・接客など、人とアイデアが交わる仕事'},
 ENFJ:{name:'みんなの応援団長',catch:'周りの成長を自分の喜びにできる人',strong:'共感力と段取り力。人の良いところを見つけるのが上手い。',weak:'人のために頑張りすぎて自分が後回しになりがち。',work:'教育・マネジメント・カウンセリング系'},
@@ -75,7 +77,15 @@ const YOJI={
 '切磋琢磨':['せっさたくま','仲間と励まし合いながら磨き合うこと','人と一緒に成長していく人。'],
 '以心伝心':['いしんでんしん','言葉がなくても気持ちが通じ合うこと','相手の心を察する力に優れた人。'],
 '初志貫徹':['しょしかんてつ','最初に決めた志を最後まで貫くこと','決めたら折れない、芯の強い人。'],
-'明鏡止水':['めいきょうしすい','心が澄んで落ち着いていること','冷静さと安定感で周りを安心させる人。']};
+'明鏡止水':['めいきょうしすい','心が澄んで落ち着いていること','冷静さと安定感で周りを安心させる人。'],
+'七転八起':['しちてんはっき','何度失敗しても立ち上がること','打たれ強く、諦めない粘りを持つ人。'],
+'温故知新':['おんこちしん','昔のことを学んで新しい知恵を得ること','経験を活かして進化できる人。'],
+'画竜点睛':['がりょうてんせい','最後の仕上げで全体が生きること','締めくくりで力を発揮する人。'],
+'和気藹々':['わきあいあい','和やかで穏やかな雰囲気のこと','場を和ませる空気作りの名人。'],
+'一石二鳥':['いっせきにちょう','一つの行動で二つの成果を得ること','効率よく物事を進める工夫上手な人。'],
+'泰然自若':['たいぜんじじゃく','落ち着いて物事に動じないこと','何があっても揺るがない安定感の人。'],
+'電光石火':['でんこうせっか','非常に素早いこと','思い立ったら即行動、スピードの人。'],
+'大器晩成':['たいきばんせい','大きな器は時間をかけて完成すること','じっくり育って大きく花開く人。']};
 function esc(s){return s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
 function toast(msg){let t=document.querySelector('.toast');if(!t){t=document.createElement('div');t.className='toast';document.body.appendChild(t)}t.textContent=msg;t.style.display='block';setTimeout(()=>t.style.display='none',2200)}
 function shareBlock(text,url){
@@ -98,8 +108,8 @@ function home(){
  <div class="grid16">${Object.keys(TYPES).map(c=>`<a href="#/type/${c}"><b>${c}</b>${TYPES[c].name}</a>`).join('')}</div>`;
 }
 let quiz=null;
-function startTypeTest(){
- quiz={kind:'type',i:0,answers:[]};renderTypeQ();
+function startTypeTest(compareFrom){
+ quiz={kind:'type',i:0,answers:[],compareFrom:compareFrom||null};renderTypeQ();
 }
 function renderTypeQ(){
  const q=TYPE_Q[quiz.i];
@@ -110,6 +120,7 @@ function renderTypeQ(){
  <div class="qnav"><button class="btn sub" ${quiz.i===0?'disabled':''} onclick="backType()">戻る</button><span class="meta">直感で選んでください</span></div></div>`;
  window.scrollTo(0,0);
 }
+window.startTypeTest=startTypeTest;
 window.answerType=function(v){quiz.answers[quiz.i]=v;quiz.i++;if(quiz.i>=TYPE_Q.length)finishType();else renderTypeQ()};
 window.backType=function(){if(quiz.i>0){quiz.i--;renderTypeQ()}};
 function finishType(){
@@ -120,13 +131,14 @@ function finishType(){
  // second type: flip weakest axis
  let weak=0;AXES.forEach((ax,i)=>{if(Math.abs(score[i])<Math.abs(score[weak]))weak=i});
  const second=code.split('').map((c,i)=>i===weak?(c===AXES[i][0]?AXES[i][1]:AXES[i][0]):c).join('');
+ if(quiz.compareFrom&&TYPES[quiz.compareFrom]){saveHistory({kind:'type',code,pcts});location.hash='#/aisho?me='+quiz.compareFrom+'&you='+code;return}
  location.hash='#/result/'+code+'?p='+pcts.join(',')+'&s='+second;
 }
 function resultType(code,params){
  const t=TYPES[code];if(!t){app.innerHTML='<p>タイプが見つかりません。</p>';return}
- const pcts=(params.get('p')||'50,50,50,50').split(',').map(Number);
+ const pcts=(params.get('p')||'50,50,50,50').split(',').map(v=>{const n=Number(v);return isFinite(n)?Math.max(0,Math.min(100,Math.round(n))):50});while(pcts.length<4)pcts.push(50);
  const second=params.get('s');
- const url=location.href;saveHistory(code);
+ const url=location.href;saveHistory({kind:'type',code,pcts});
  app.innerHTML=`<div class="result-card"><div>あなたのタイプは</div><div class="code">${code}</div>
  <div class="name">${t.name}</div><p class="catch">${t.catch}</p></div>
  <div class="card" style="margin-top:14px"><h2>4つの軸</h2>
@@ -135,7 +147,7 @@ function resultType(code,params){
  ${second&&TYPES[second]?`<p>近いもう一つのタイプ：<a href="#/type/${second}"><b>${second} ${TYPES[second].name}</b></a>（一番接戦だった軸を反転したタイプです）</p>`:''}
  <h3>強み</h3><p>${t.strong}</p><h3>気をつけたいこと</h3><p>${t.weak}</p><h3>向いている働き方</h3><p>${t.work}</p>
  ${shareBlock(`私の性格タイプは ${code}「${t.name}」でした！`,url)}
- <div class="share"><button class="btn" onclick="downloadCard('${code}','${t.name}')">結果カード画像を保存</button><a class="btn sub" href="#/history">診断履歴</a><a class="btn sub" href="#/aisho?me=${code}">友達と相性チェック</a><a class="btn sub" href="#/type-test">もう一度診断する</a><a class="btn sub" href="#/type/${code}">${code}を詳しく見る</a></div>
+ <div class="share"><button class="btn" onclick="downloadCard('${code}','${t.name}')">結果カード画像を保存</button><a class="btn sub" href="#/history">診断履歴</a><a class="btn sub" href="#/aisho?me=${code}">友達と相性チェック</a><button class="btn sub" onclick="copyText(location.origin+location.pathname+'#/compare?from=${code}')">友達に比べるリンクをコピー</button><a class="btn sub" href="#/type-test">もう一度診断する</a><a class="btn sub" href="#/type/${code}">${code}を詳しく見る</a></div>
  </div>`;
 }
 function typePage(code){
@@ -163,58 +175,64 @@ window.backBinary=function(){if(quiz.i>0){quiz.i--;renderBinary()}};
 function finishBinary(){
  if(quiz.kind==='waru'){
   // 4 axes x 3 questions, A=first option
-  let code='';
-  for(let ax=0;ax<4;ax++){let s=0;for(let k=0;k<3;k++)s+=quiz.answers[ax*3+k]===0?1:-1;code+=s>0?'A':'B'}
-  location.hash='#/waruguchi-result/'+code;
+  let code='',margin=0,weak=0,weakAbs=99;
+  for(let ax=0;ax<4;ax++){let s=0;for(let k=0;k<3;k++)s+=quiz.answers[ax*3+k]===0?1:-1;code+=s>0?'A':'B';margin+=Math.abs(s);if(Math.abs(s)<weakAbs){weakAbs=Math.abs(s);weak=ax}}
+  const doku=Math.round(margin/12*100);
+  const second=code.split('').map((c,i)=>i===weak?(c==='A'?'B':'A'):c).join('');
+  location.hash='#/waruguchi-result/'+code+'?d='+doku+'&s='+second;
  }else{
   // score each idiom by option index pattern (original mapping)
   const keys=Object.keys(YOJI);const score={};keys.forEach(k=>score[k]=0);
-  quiz.answers.forEach((a,i)=>{score[keys[(i+a*2)%8]]+=2;score[keys[(i+a*2+3)%8]]+=1});
-  const best=keys.sort((x,y)=>score[y]-score[x])[0];
-  location.hash='#/yoji-result/'+encodeURIComponent(best);
+  quiz.answers.forEach((a,i)=>{score[keys[(i+a*2)%keys.length]]+=2;score[keys[(i+a*2+3)%keys.length]]+=1});
+  const ranked=keys.sort((x,y)=>score[y]-score[x]);
+  location.hash='#/yoji-result/'+encodeURIComponent(ranked[0])+'?s='+encodeURIComponent(ranked[1]);
  }
 }
-function waruResult(code){
+function waruResult(code,params){
  const t=WARU_TYPES[code];if(!t){app.innerHTML='<p>結果が見つかりません。</p>';return}
+ const doku=params?params.get('d'):null;const second=params?params.get('s'):null;saveHistory({kind:'waru',code});
  app.innerHTML=`<div class="result-card"><div>愛のある毒舌で言うと、あなたは</div><div class="name" style="font-size:30px;margin:8px 0">${t[0]}</div>
  <p class="catch">${t[1]}</p></div>
- <div class="card" style="margin-top:14px"><p>※悪口はすべて愛情表現です。性格や能力を判定するものではありません。</p>
+ <div class="card" style="margin-top:14px">${doku!==null&&isFinite(Number(doku))?`<h2>毒舌度 ${Math.max(0,Math.min(100,Number(doku)))}%</h2><div class="bar"><i style="width:${Math.max(0,Math.min(100,Number(doku)))}%"></i></div><p class="meta">回答の偏りの強さから計算した目安です。</p>`:''}${second&&WARU_TYPES[second]?`<p>近いもう一つの顔：<a href="#/waruguchi-result/${second}"><b>${WARU_TYPES[second][0]}</b></a></p>`:''}<p>※悪口はすべて愛情表現です。性格や能力を判定するものではありません。</p>
  ${shareBlock(`悪口診断の結果は「${t[0]}」でした！`,location.href)}
  <div class="share"><button class="btn" onclick="downloadCard('悪口診断','${t[0]}')">結果カード画像を保存</button><a class="btn sub" href="#/waruguchi">もう一度診断する</a><a class="btn sub" href="#/type-test">16タイプ診断もやってみる</a></div></div>`;
 }
-function yojiResult(name){
+function yojiResult(name,params){
  const t=YOJI[name];if(!t){app.innerHTML='<p>結果が見つかりません。</p>';return}
+ const second=params?params.get('s'):null;saveHistory({kind:'yoji',code:name});
  app.innerHTML=`<div class="result-card"><div>あなたを表す四字熟語は</div><div class="code" style="letter-spacing:6px">${name}</div>
  <div class="name">${t[0]}</div><p class="catch">${t[1]}</p></div>
- <div class="card" style="margin-top:14px"><h2>あなたの中での出方</h2><p>${t[2]}</p>
+ <div class="card" style="margin-top:14px"><h2>あなたの中での出方</h2><p>${t[2]}</p>${second&&YOJI[second]?`<p>近いもう一つの四字熟語：<a href="#/yoji-result/${encodeURIComponent(second)}"><b>${second}</b>（${YOJI[second][0]}）</a></p>`:''}
  ${shareBlock(`四字熟語診断の結果は「${name}」でした！`,location.href)}
  <div class="share"><button class="btn" onclick="downloadCard('${name}','${t[0]}')">結果カード画像を保存</button><a class="btn sub" href="#/yoji">もう一度診断する</a><a class="btn sub" href="#/waruguchi">悪口診断もやってみる</a></div></div>
- <h2 style="margin-top:28px">8つの四字熟語</h2><div class="grid16">${Object.keys(YOJI).map(k=>`<a href="#/yoji-result/${encodeURIComponent(k)}"><b>${k}</b>${YOJI[k][0]}</a>`).join('')}</div>`;
+ <h2 style="margin-top:28px">16の四字熟語</h2><div class="grid16">${Object.keys(YOJI).map(k=>`<a href="#/yoji-result/${encodeURIComponent(k)}"><b>${k}</b>${YOJI[k][0]}</a>`).join('')}</div>`;
 }
 function aisho(params){
- const me=params.get('me')||'ENFP';
+ const me=TYPES[params.get('me')]?params.get('me'):'ENFP';const you0=TYPES[params.get('you')]?params.get('you'):'INFJ';
  const opts=sel=>Object.keys(TYPES).map(c=>`<option ${c===sel?'selected':''} value="${c}">${c} ${TYPES[c].name}</option>`).join('');
  app.innerHTML=`<h1>タイプ相性チェック</h1><div class="card">
  <label>あなたのタイプ</label><select id="me">${opts(me)}</select>
- <label>相手のタイプ</label><select id="you">${opts('INFJ')}</select>
+ <label>相手のタイプ</label><select id="you">${opts(you0)}</select>
  <button class="btn" onclick="calcAisho()">相性を見る</button><div id="aisho-out" style="margin-top:16px"></div></div>`;
+ if(params.get('you'))calcAisho();
 }
 window.calcAisho=function(){
  const me=document.getElementById('me').value,you=document.getElementById('you').value;
- let score=55;const notes=[];
+ let score=35;const notes=[];const tips=[];
+ const TIP=['外向／内向の違いは、遊び方と休み方の約束を決めると衝突が減ります','現実的／直感的の違いは、具体例と全体像の両方を話すと伝わります','論理／共感の違いは、結論の前に気持ちを一言添えると角が立ちません','計画／柔軟の違いは、決めることと任せることを分けておくと楽です'];
  for(let i=0;i<4;i++){
-  if(me[i]===you[i]){score+=6;notes.push(`${AXES[i][2]}／${AXES[i][3]}の傾向が近く、価値観を共有しやすい`)}
-  else{score+=3;notes.push(`${AXES[i][2]}／${AXES[i][3]}は正反対で、お互いにない視点を補える`)}
+  if(me[i]===you[i]){score+=8;notes.push(`${AXES[i][2]}／${AXES[i][3]}の傾向が近く、価値観を共有しやすい`)}
+  else{score+=2;notes.push(`${AXES[i][2]}／${AXES[i][3]}は正反対で、お互いにない視点を補える`);tips.push(TIP[i])}
  }
- if(me[1]===you[1])score+=7;
- score=Math.min(score,97);
+ if(me[1]===you[1])score+=10;
  document.getElementById('aisho-out').innerHTML=`<h2>${me} × ${you}：相性 ${score}%</h2>
  <ul>${notes.map(n=>`<li>${n}</li>`).join('')}</ul>
- <p>うまくいくコツ：違いを「間違い」ではなく「役割の違い」と捉えること。相手のペースを尊重し、自分の希望は言葉で伝えるのが近道です。</p>
- ${shareBlock(`${me}と${you}の相性は${score}%でした！`,location.href)}`;
+ ${tips.length?`<h3>うまくいくコツ</h3><ul>${tips.map(t=>`<li>${t}</li>`).join('')}</ul>`:'<p>うまくいくコツ：似ている分、同じ弱点も共有しがちです。苦手なことは二人で仕組みを作りましょう。</p>'}
+ <p class="meta">※スコアは軸の組み合わせからの目安で、関係の良し悪しを決めるものではありません。</p>
+ ${shareBlock(`${me}と${you}の相性は${score}%でした！`,location.origin+location.pathname+'#/aisho?me='+me+'&you='+you)}`;
 };
 
-function saveHistory(code){try{let h=JSON.parse(localStorage.getItem('diag-history')||'[]');if(!h.length||h[0].code!==code){h.unshift({code,date:new Date().toISOString().slice(0,10)});localStorage.setItem('diag-history',JSON.stringify(h.slice(0,20)))}}catch(e){}}
+function saveHistory(entry){try{let h=JSON.parse(localStorage.getItem('diag-history')||'[]');const key=JSON.stringify(entry);if(!h.length||JSON.stringify({kind:h[0].kind,code:h[0].code,pcts:h[0].pcts})!==key){h.unshift(Object.assign({date:new Date().toISOString().slice(0,10)},entry));localStorage.setItem('diag-history',JSON.stringify(h.slice(0,30)))}}catch(e){}}
 window.downloadCard=function(title,sub){
  const c=document.createElement('canvas');c.width=1080;c.height=1350;const x=c.getContext('2d');
  const g=x.createLinearGradient(0,0,1080,1350);g.addColorStop(0,'#2E1A3E');g.addColorStop(1,'#7A46A1');x.fillStyle=g;x.fillRect(0,0,1080,1350);
@@ -229,9 +247,14 @@ window.downloadCard=function(title,sub){
 };
 function historyPage(){
  let h=[];try{h=JSON.parse(localStorage.getItem('diag-history')||'[]')}catch(e){}
- app.innerHTML=`<h1>診断履歴</h1><div class="card">${h.length?h.map(r=>`<p><b>${r.code}</b> ${TYPES[r.code]?TYPES[r.code].name:''} <span class="meta">${r.date}</span></p>`).join(''):'<p>まだ履歴がありません。診断を受けると、ここに結果が残ります（この端末の中だけに保存されます）。</p>'}
+ const label=r=>r.kind==='waru'?('悪口診断：'+(WARU_TYPES[r.code]?WARU_TYPES[r.code][0]:r.code)):r.kind==='yoji'?('四字熟語診断：'+r.code):(r.code+' '+(TYPES[r.code]?TYPES[r.code].name:''));
+ const types=h.filter(r=>(!r.kind||r.kind==='type')&&r.pcts);
+ let compare='';
+ if(types.length>=2){const a=types[0],b=types[1];compare=`<h2>前回との比較</h2><p class="meta">${b.date} ${b.code} → ${a.date} ${a.code}</p>`+AXES.map((ax,i)=>`<div class="axis"><div class="labels"><span>${ax[2]}（${ax[0]}）</span><span>前回 ${b.pcts[i]}% → 今回 ${a.pcts[i]}%</span></div><div class="bar"><i style="width:${a.pcts[i]}%"></i></div></div>`).join('')}
+ app.innerHTML=`<h1>診断履歴</h1><div class="card">${h.length?h.map(r=>`<p><b>${label(r)}</b> <span class="meta">${r.date}</span></p>`).join(''):'<p>まだ履歴がありません。診断を受けると、ここに結果が残ります（この端末の中だけに保存されます）。</p>'}
+ ${compare}
  <p class="meta">結果が前回と違う場合、境界線に近い軸があるサインです。軸グラフの％を見比べると、自分の傾向がより分かります。</p>
- <div class="share"><a class="btn" href="#/type-test">もう一度診断する</a></div></div>`;
+ <div class="share"><a class="btn" href="#/type-test">もう一度診断する</a><a class="btn sub" href="#/waruguchi">悪口診断</a><a class="btn sub" href="#/yoji">四字熟語診断</a></div></div>`;
 }
 function simple(title,body){app.innerHTML=`<div class="card"><h1>${title}</h1>${body}</div>`}
 function route(){
@@ -244,9 +267,10 @@ function route(){
  if(parts[0]==='yoji')return startBinary('yoji');
  if(parts[0]==='result')return resultType(parts[1],params);
  if(parts[0]==='type')return typePage(parts[1]);
- if(parts[0]==='waruguchi-result')return waruResult(parts[1]);
- if(parts[0]==='yoji-result')return yojiResult(decodeURIComponent(parts[1]||''));
+ if(parts[0]==='waruguchi-result')return waruResult(parts[1],params);
+ if(parts[0]==='yoji-result')return yojiResult(decodeURIComponent(parts[1]||''),params);
  if(parts[0]==='aisho')return aisho(params);
+ if(parts[0]==='compare'){const from=params.get('from');if(from&&TYPES[from]){app.innerHTML=`<div class="result-card"><div>友達のタイプは</div><div class="code">${from}</div><div class="name">${TYPES[from].name}</div><p class="catch">あなたも診断して、二人の相性を見てみよう</p></div><div class="share" style="justify-content:center"><button class="btn" onclick="startTypeTest('${from}')">診断して相性を見る</button></div>`;return}return home();}
  if(parts[0]==='history')return historyPage();
  if(parts[0]==='about')return simple('このサイトについて','<p>無料で楽しめる性格タイプ診断サイトです。診断は娯楽・自己理解のきっかけを目的としており、医学・心理検査ではありません。</p>');
  if(parts[0]==='privacy')return simple('プライバシーポリシー','<p>診断の回答はあなたのブラウザ内でのみ処理され、サーバーへ送信・保存されません。</p>');
