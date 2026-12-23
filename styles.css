@@ -1,5 +1,5 @@
 *{box-sizing:border-box}
-:root{--bg:#140B1E;--card:#2E1A3E;--ink:#F5EEFF;--muted:#CDB6EC;--accent:#B983FF;--accent2:#E879C6;--line:#4E2A64}
+:root{--bg:#140B1E;--card:#2E1A3E;--ink:#F5EEFF;--muted:#CDB6EC;--accent:#A78BFA;--accent2:#E879C6;--line:#4E2A64}
 body{margin:0;font-family:"Hiragino Kaku Gothic ProN","Noto Sans JP",system-ui,sans-serif;background:var(--bg);color:var(--ink);line-height:1.7}
 a{color:var(--accent);text-decoration:none}
 .site-header{position:sticky;top:0;background:rgba(20,11,30,.95);backdrop-filter:blur(6px);border-bottom:1px solid var(--line);padding:10px 16px;display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;z-index:10}
