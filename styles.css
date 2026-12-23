@@ -45,3 +45,7 @@ select{width:100%;padding:12px;border:2px solid var(--line);border-radius:12px;f
 footer{max-width:880px;margin:0 auto;padding:20px 14px 40px;color:var(--muted);font-size:13px;border-top:1px solid var(--line)}
 .small{font-size:12px}
 @media(max-width:560px){.qtext{font-size:17px}.result-card .code{font-size:36px}nav{font-size:13px}}
+
+body.large{font-size:19px}body.large .qtext{font-size:23px}body.large .meta{font-size:15px}
+ruby rt{font-size:.45em;letter-spacing:0}
+@media print{header,footer,.share{display:none}body{background:#fff;color:#000}.card{box-shadow:none}}
