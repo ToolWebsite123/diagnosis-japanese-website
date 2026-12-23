@@ -1,9 +1,9 @@
 const app=document.getElementById('app');
-window.toggleTheme=function(){const l=document.body.classList.toggle('light');try{localStorage.setItem('diag-theme',l?'light':'dark')}catch(e){}const b=document.getElementById('theme-btn');if(b)b.textContent=l?'暗くする':'明るくする'};
+window.toggleTheme=function(){const d=document.body.classList.toggle('dark');try{localStorage.setItem('diag-theme',d?'dark':'light')}catch(e){}const b=document.getElementById('theme-btn');if(b)b.textContent=d?'明るくする':'暗くする'};
 window.toggleLarge=function(){const l=document.body.classList.toggle('large');try{localStorage.setItem('diag-large',l?'1':'0')}catch(e){}};
 try{if(localStorage.getItem('diag-large')==='1')document.body.classList.add('large')}catch(e){}
 window.speakResult=function(text){try{const u=new SpeechSynthesisUtterance(text);u.lang='ja-JP';speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){toast('音声読み上げに対応していません')}};
-try{if(localStorage.getItem('diag-theme')==='light'){document.body.classList.add('light');const b=document.getElementById('theme-btn');if(b)b.textContent='暗くする'}}catch(e){}
+try{if(localStorage.getItem('diag-theme')==='dark'){document.body.classList.add('dark');const b=document.getElementById('theme-btn');if(b)b.textContent='明るくする'}}catch(e){}
 const TYPES={
 ENFP:{name:'好奇心の探検家',catch:'新しい可能性に目が輝く、場を明るくする人',strong:'発想力と人を巻き込む力。面白いと思ったらまず動ける。',weak:'飽きっぽさと締切直前の慌ただしさに注意。',work:'企画・広報・接客など、人とアイデアが交わる仕事'},
 ENFJ:{name:'みんなの応援団長',catch:'周りの成長を自分の喜びにできる人',strong:'共感力と段取り力。人の良いところを見つけるのが上手い。',weak:'人のために頑張りすぎて自分が後回しになりがち。',work:'教育・マネジメント・カウンセリング系'},
