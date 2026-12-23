@@ -13,3 +13,5 @@ Operator/legal details: placeholder pending owner input — do not invent.
 Colour research (23 Dec 2026): blue is the most preferred colour overall incl. Japan (Nippon Research Center 2019: blue 39.6%, purple 9.1% 4th; women under 29 purple 14.3% 3rd). Accent shifted to blue-violet #A78BFA inside the assigned deep violet/plum family to bridge blue preference; Japanese diagnosis-user colour data: not verified.
 
 Temporary Cloudflare Worker (23 Dec 2026): diagnosis-japanese-website on morecodetranslator account, https://diagnosis-japanese-website.morecodetranslator.workers.dev/ verified 200. No domain/DNS/paid.
+
+Git auto-deploy connected 23 Dec 2026 (ToolWebsite123/diagnosis-japanese-website main -> Cloudflare Worker).
